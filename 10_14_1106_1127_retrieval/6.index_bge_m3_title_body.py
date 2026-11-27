@@ -25,9 +25,11 @@ def embed(texts):
 
 def index_passages(client):
     corpus_path = Path(__file__).resolve().parent / "dataset" / "corpus.jsonl"
+    facets_by_title = json.loads(corpus_path.with_name("facets-by-title.json").read_text(encoding="utf-8"))
     with corpus_path.open(encoding="utf-8") as corpus:
         passages = [json.loads(line) for line in corpus if line.strip()]
 
+    facet_fields = {"topic": {"type": "keyword"}, "article_type": {"type": "keyword"}}
     if not client.indices.exists(index=INDEX):
         client.indices.create(
             index=INDEX,
@@ -35,6 +37,7 @@ def index_passages(client):
                 "properties": {
                     "title": {"type": "text"},
                     "text": {"type": "text"},
+                    **facet_fields,
                     "embedding": {
                         "type": "dense_vector",
                         "dims": 1024,
@@ -43,6 +46,8 @@ def index_passages(client):
                 }
             },
         )
+    else:
+        client.indices.put_mapping(index=INDEX, properties=facet_fields)
 
     indexed_count = 0
     for start in range(0, len(passages), BATCH_SIZE):
@@ -58,6 +63,7 @@ def index_passages(client):
                 "_source": {
                     "title": passage["title"],
                     "text": passage["text"],
+                    **facets_by_title[passage["title"]],
                     "embedding": vector,
                 },
             }

@@ -7,9 +7,9 @@ base_url = "https://labiv-llm.z.cs.kookmin.ac.kr"
 ID = os.environ["LABIV_API_ID"]
 PASSWORD = os.environ["LABIV_API_PASSWORD"]
 
-original = "난 얼죽아야."
-rewritten = "난 날씨가 추워도 아이스 아메리카노를 마셔."
-reference = "한겨울에도 따뜻한 커피보다 아이스 아메리카노를 고른다."
+original = "난 인위적인 소개팅보다 자만추 스타일이야."
+rewritten = "난 인위적인 소개팅보다 자연스럽게 사람을 만나서 친해지는 방식을 선호해."
+reference = "소개팅처럼 억지로 짜인 자리보다는 학교, 직장, 모임 등 일상에서 자연스럽게 인연이 생기는 것을 좋아한다."
 sentences = [original, rewritten, reference]
 
 

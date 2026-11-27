@@ -30,6 +30,7 @@ def rerank(question, hits):
 def main():
     rrf = runpy.run_path(str(Path(__file__).with_name("7.rrf.py")))
     args = rrf["parse_args"]()
+    filters = rrf["facet_filters"](args.topic, args.article_type)
 
     with Elasticsearch(
         "https://localhost:9200",
@@ -37,9 +38,11 @@ def main():
         verify_certs=False,
         ssl_show_warn=False,
     ) as client:
-        bm25_hits = rrf["search_bm25"](client, args.question)
+        bm25_hits = rrf["search_bm25"](client, args.question, filters=filters)
         query_vector = rrf["embed_question"](args.question)
-        knn_hits = rrf["search_knn"](client, query_vector)
+        knn_hits = rrf["search_knn"](
+            client, query_vector, similarity=args.knn_similarity, filters=filters
+        )
 
     fused_hits = rrf["reciprocal_rank_fusion"](
         bm25_hits, knn_hits, bm25_weight=args.bm25_weight, knn_weight=args.knn_weight

@@ -36,7 +36,7 @@ def main():
                 "knn": {
                     "field": "embedding",
                     "query_vector": query_vector,
-                    "k": 5,
+                    "k": 6,
                     "num_candidates": 50,
                 },
                 "size": 5,
